@@ -1,15 +1,5 @@
 export const cartProducts = state => {
-  const mergedItems = state.shoppingCart.added.reduce((acc, item) => {
-    const existingItem = acc.find(i => String(i.id) === String(item.id))
-    if (existingItem) {
-      existingItem.quantity += item.quantity
-    } else {
-      acc.push({ ...item })
-    }
-    return acc
-  }, [])
-
-  return mergedItems.map(({ id, quantity }) => {
+  return state.shoppingCart.added.map(({ id, quantity }) => {
     const product =
       state
         .products.all
