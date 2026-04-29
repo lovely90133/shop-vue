@@ -23,6 +23,19 @@ const mutations = {
     }
   },
 
+  MERGE_CART_ITEMS (state) {
+    const mergedItems = []
+    state.added.forEach(item => {
+      const existingItem = mergedItems.find(i => String(i.id) === String(item.id))
+      if (existingItem) {
+        existingItem.quantity += item.quantity
+      } else {
+        mergedItems.push({ ...item })
+      }
+    })
+    state.added = mergedItems
+  },
+
   REMOVE_FROM_CART (state, item) {
     const index = state.added.findIndex(added => String(added.id) === String(item.id))
     if (index > -1) {
