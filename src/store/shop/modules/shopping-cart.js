@@ -5,23 +5,40 @@ const state = {
   freeShipping: false
 }
 
+const findCartItem = (added, productId) => {
+  return added.find(product => String(product.id) === String(productId))
+}
+
 const mutations = {
-  ADD_TO_CART (state, productId) {
-    const record = state.added.find(product => product.id === productId)
+  ADD_TO_CART (state, { productId, quantity = 1 }) {
+    const record = findCartItem(state.added, productId)
 
     if (!record) {
       state.added.push({
         id: productId,
-        quantity: 1
+        quantity: quantity
       })
     } else {
-      record.quantity++
+      record.quantity += quantity
     }
   },
 
   REMOVE_FROM_CART (state, item) {
-    const index = state.added.findIndex(added => added.id === item.id)
-    state.added.splice(index, 1)
+    const index = state.added.findIndex(added => String(added.id) === String(item.id))
+    if (index > -1) {
+      state.added.splice(index, 1)
+    }
+  },
+
+  SET_CART_ITEM_QUANTITY (state, { productId, quantity }) {
+    const record = findCartItem(state.added, productId)
+    if (record) {
+      record.quantity = Math.max(0, quantity)
+    }
+  },
+
+  CLEAR_CART (state) {
+    state.added = []
   },
 
   TOGGLE_COUPON (state, coupon) {

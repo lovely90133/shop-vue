@@ -1,15 +1,29 @@
 export const cartProducts = state => {
-  return state.shoppingCart.added.map(({ id, quantity }) => {
+  const mergedItems = state.shoppingCart.added.reduce((acc, item) => {
+    const existingItem = acc.find(i => String(i.id) === String(item.id))
+    if (existingItem) {
+      existingItem.quantity += item.quantity
+    } else {
+      acc.push({ ...item })
+    }
+    return acc
+  }, [])
+
+  return mergedItems.map(({ id, quantity }) => {
     const product =
       state
         .products.all
-        .find(product => product.id === id)
+        .find(product => String(product.id) === String(id))
+
+    if (!product) {
+      return { id, quantity, title: 'Unknown Product', price: 0, shipping: 0 }
+    }
 
     return {
       ...product,
       quantity
     }
-  })
+  }).filter(item => item.quantity > 0)
 }
 
 export const itemsQuantity = state => {
